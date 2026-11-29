@@ -9,7 +9,7 @@
   <!-- Cloudflare Web Analytics: cookie-free, same site token as the main site. -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "78a61df4acf444039b18465e44e7ddbc", "spa": true}'></script>
   <style>
-    :root { --pink: #ee2a7b; --pink-hover: #ff4a93; --bg: #111113; --panel: #1b1b1f; --card: #232328; --text: #f4efe6; --muted: rgba(244,239,230,0.65); }
+    :root { --pink: #4fb3ff; --pink-hover: #66c3ff; --bg: #111; --panel: #1f2430; --card: #141824; --text: #f5f5f5; --muted: rgba(245,245,245,0.7); --price: #9fd27f; --accent: #e85d3f; }
     * { box-sizing: border-box; }
     body {
       margin: 0; padding: 0; background: var(--bg);
@@ -28,12 +28,12 @@
     #usernameDisplay { font-size: 13px; color: var(--muted); }
     #game {
       display: block; width: 100%; max-width: 100%; height: auto;
-      border: 2px solid #2a2a30; border-radius: 6px; background: var(--bg);
+      border: 2px solid #333; background: var(--bg);
       image-rendering: pixelated; image-rendering: crisp-edges;
       cursor: crosshair; touch-action: none;
     }
     button { font-family: inherit; }
-    .btn { padding: 8px 12px; border-radius: 999px; border: none; background: var(--pink); color: #111; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; text-align: center; }
+    .btn { padding: 8px 12px; border-radius: 4px; border: none; background: var(--pink); color: #04101a; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; text-align: center; }
     .btn:hover { background: var(--pink-hover); }
     .btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.25); }
     .btn-ghost:hover { background: rgba(255,255,255,0.08); }
@@ -49,7 +49,7 @@
     .cart-icon::before, .cart-icon::after { content: ""; position: absolute; box-sizing: border-box; }
     .cart-icon::before { left: 2px; bottom: 0; width: 18px; height: 11px; border: 2px solid var(--text); border-radius: 3px; }
     .cart-icon::after { left: 4px; top: 0; width: 10px; height: 6px; border-top: 2px solid var(--text); border-left: 2px solid var(--text); border-top-left-radius: 4px; }
-    #cartCount { background: var(--pink); color: #111; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 800; min-width: 18px; text-align: center; }
+    #cartCount { background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 800; min-width: 18px; text-align: center; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 20; }
     #cartPopupOverlay { z-index: 22; }
     .popup { width: 380px; max-width: 92vw; max-height: 84vh; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
@@ -63,15 +63,15 @@
     .shop-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow-y: auto; padding-right: 2px; }
     .shop-product { position: relative; background: var(--card); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
     .shop-product-image { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; background: #2c2c33; display: block; }
-    .badge { position: absolute; top: 12px; left: 12px; background: var(--pink); color: #111; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .badge { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
     .shop-product-name { font-weight: 700; line-height: 1.25; }
-    .shop-product-price { color: var(--text); font-weight: 600; }
+    .shop-product-price { color: var(--price); font-weight: 600; }
     .shop-product-price s { color: var(--muted); font-weight: 400; margin-right: 4px; }
     .shop-product-actions { display: flex; gap: 6px; align-items: center; margin-top: auto; }
     .shop-product-actions .btn { padding: 5px 9px; font-size: 11px; }
     .details-link { font-size: 11px; color: var(--muted); }
     .soon { text-align: center; padding: 28px 8px 32px; }
-    .soon h2 { margin: 0 0 8px; font-size: 26px; font-weight: 900; color: var(--pink); letter-spacing: 0.04em; }
+    .soon h2 { margin: 0 0 8px; font-size: 26px; font-weight: 900; color: var(--price); letter-spacing: 0.04em; }
     .soon p { margin: 0; color: var(--muted); font-size: 13px; }
     .note { font-size: 11px; color: var(--muted); }
     .cart-items { overflow-y: auto; max-height: 300px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
@@ -84,7 +84,7 @@
     .qty-btn { width: 22px; height: 22px; border-radius: 4px; border: none; background: #34343c; color: var(--text); font-size: 13px; cursor: pointer; }
     .qty-btn:hover { background: #45454f; }
     .cart-item-qty { min-width: 18px; text-align: center; font-weight: 700; }
-    .cart-item-remove { border: none; background: transparent; color: var(--pink); font-size: 11px; cursor: pointer; padding-left: 4px; }
+    .cart-item-remove { border: none; background: transparent; color: var(--accent); font-size: 11px; cursor: pointer; padding-left: 4px; }
     .cart-footer { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255,255,255,0.09); padding-top: 8px; }
     @keyframes cartPulse { 0% { transform: scale(1); } 30% { transform: scale(1.15); } 60% { transform: scale(0.97); } 100% { transform: scale(1); } }
     .cart-pulsing { animation: cartPulse 0.4s ease-out; }
@@ -463,7 +463,7 @@
     const backgroundImage = new Image();
     let backgroundReady = false;
     backgroundImage.onload = () => { backgroundReady = backgroundImage.width > 0; };
-    backgroundImage.src = "assets/store_background.png";
+    backgroundImage.src = "assets/store_background.jpg";
 
     const wallThickness = 20;
     const room = { x: wallThickness, y: wallThickness, width: W - wallThickness * 2, height: H - wallThickness * 2 };
@@ -560,7 +560,7 @@
 
     // --- player ---
     const player = {
-      x: room.x + room.width / 2, y: room.y + room.height * 0.78, radius: 12, moveSpeed: 160,
+      x: room.x + room.width / 2, y: room.y + room.height / 2, radius: 12, moveSpeed: 160,
       targetX: null, targetY: null, isMoving: false, direction: "down", phase: 0,
       look: { skin: "#e8b48f", hair: "#1b1410", shirt: "#ee2a7b", pants: "#1d1d24", style: "cap", grillz: "#f2c94c" },
       animations: { down: [], up: [], left: [], right: [] },
