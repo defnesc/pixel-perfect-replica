@@ -25,6 +25,7 @@
     #homeLink { font-weight: 900; font-size: 20px; letter-spacing: 0.02em; text-decoration: none; }
     #gameWrapper { width: 100%; max-width: 500px; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px; }
     #info { margin: 4px 0 8px; font-size: clamp(12px, 3vw, 14px); text-align: center; color: var(--muted); }
+    #credits { margin-top: 8px; font-size: 10px; color: var(--muted); text-align: center; }
     #usernameDisplay { font-size: 13px; color: var(--muted); }
     #game {
       display: block; width: 100%; max-width: 100%; height: auto;
@@ -114,6 +115,7 @@
   <div id="gameWrapper">
     <div id="info">Tap the floor to move. Tap a counter to shop.</div>
     <canvas id="game" width="400" height="700"></canvas>
+    <div id="credits">Shopper characters by Antifarea (<a href="https://opengameart.org/content/twelve-16x18-rpg-sprites-plus-base" target="_blank" rel="noopener">OpenGameArt.org</a>, CC-BY 3.0)</div>
   </div>
 
   <div id="shopPopupOverlay" class="overlay">
@@ -574,7 +576,28 @@
     }
     for (const d of ["down", "up", "left", "right"]) for (const f of [0, 1]) loadPlayerFrame(`assets/player_${d}_${f}.png`, player.animations[d]);
 
-    // --- other shoppers ---
+    // --- other shoppers: sprite sheets by Antifarea (CC-BY 3.0, opengameart.org) ---
+    // Each sheet is 3 columns x 4 rows of 32x36 frames. Rows: back (walking up), right, front (walking down), left.
+    // Columns: step, standing, other step.
+    const SHOPPER_SHEETS = ["healer_f", "healer_m", "mage_f", "mage_m", "ninja_f", "ninja_m", "ranger_f", "ranger_m", "townfolk1_f", "townfolk1_m", "warrior_f", "warrior_m"];
+    const FRAME_W = 32, FRAME_H = 36;
+    const SHEET_ROW = { up: 0, right: 1, down: 2, left: 3 };
+    const sheets = SHOPPER_SHEETS.map((name) => { const img = new Image(); img.src = "assets/shoppers/" + name + ".png"; return img; });
+    let sheetBag = [];
+    function nextSheet() {
+      if (!sheetBag.length) { sheetBag = sheets.slice(); for (let i = sheetBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sheetBag[i], sheetBag[j]] = [sheetBag[j], sheetBag[i]]; } }
+      return sheetBag.pop();
+    }
+    function drawShopper(npc) {
+      const img = npc.sheet;
+      if (!img.complete || !img.naturalWidth) return;
+      // walking: step, stand, other step, stand ... ; standing still: middle frame
+      const col = npc.moving ? [0, 1, 2, 1][Math.floor(npc.phase) % 4] : 1;
+      const row = SHEET_ROW[npc.dir] ?? 2;
+      ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 2, 9, 3.5, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fill();
+      ctx.drawImage(img, col * FRAME_W, row * FRAME_H, FRAME_W, FRAME_H, Math.round(npc.x - FRAME_W / 2), Math.round(npc.y - FRAME_H + 4), FRAME_W, FRAME_H);
+    }
+
     const npcs = [];
     const BUBBLES = ["💎", "✨", "😍", "🔥", "🦷", "💅"];
     function randomPauseDurationMs() { return 5000 + Math.random() * 15000; }
@@ -590,7 +613,7 @@
         const canMove = flags[i];
         const maxSpeed = 0.6 + Math.random() * 1.4;
         npcs.push({
-          x, y, radius, look: randomLook(), dir: pick(["down", "left", "right", "up", "down"]), phase: Math.random() * 6,
+          x, y, radius, sheet: nextSheet(), dir: pick(["down", "left", "right", "up", "down"]), phase: Math.random() * 6,
           isMoving: canMove, state: canMove ? "pause" : "idle", speed: 0, maxSpeed, accel: maxSpeed / 45, decel: maxSpeed / 35,
           targetX: null, targetY: null, baseTargetX: null, baseTargetY: null, isOvershooting: false,
           pauseUntil: canMove ? now + randomPauseDurationMs() : Infinity,
@@ -713,7 +736,7 @@
         const c = clampToWalkable(npc.x + nx * step, npc.y + ny * step, npc.radius);
         npc.x = c.x; npc.y = Math.max(c.y, npcMinY);
         npc.moving = true;
-        npc.phase += 0.12 + npc.speed * 0.12;
+        npc.phase += 0.06 + npc.speed * 0.05;
         npc.dir = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "right" : "left") : (ny > 0 ? "down" : "up");
       }
     }
@@ -776,8 +799,8 @@
       const now = Date.now();
       // draw from back to front so people overlap naturally
       const list = npcs.map((n) => ({ y: n.y, draw: () => {
-        drawAvatar(n.x, n.y, n.look, n.dir, n.phase, n.moving);
-        if (n.bubble && now < n.bubbleUntil) drawBubble(n.x, n.y - 50, n.bubble);
+        drawShopper(n);
+        if (n.bubble && now < n.bubbleUntil) drawBubble(n.x, n.y - 46, n.bubble);
       } }));
       list.push({ y: player.y, draw: drawPlayer });
       list.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
